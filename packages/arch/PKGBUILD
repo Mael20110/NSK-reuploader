@@ -1,0 +1,30 @@
+pkgname=RoExtract
+pkgdesc='A safe way to extract assets from your Roblox installation.'
+pkgver=0.1.4
+pkgrel=1
+makedepends=('rust' 'cargo')
+arch=('any')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/AeEn123/RoExtract/archive/refs/tags/v0.1.4.tar.gz")
+sha256sums=('d9568ad7d5880e0e8c85c71c5834b74d8f1d01d4265267ccf0ea691699372412')
+license=('MIT')
+
+# Generated in accordance to https://wiki.archlinux.org/title/Rust_package_guidelines.
+# Might require further modification depending on the package involved.
+prepare() {
+  mv ${srcdir}/${pkgname}-${pkgver}/* ${srcdir}/
+  rm -rf ${srcdir}/${pkgname}-${pkgver}
+  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+}
+
+build() {
+  export RUSTUP_TOOLCHAIN=stable
+  export CARGO_TARGET_DIR=target
+  cargo build --frozen --release --all-features
+}
+
+package() {
+  install -Dm0755 -t "$pkgdir/usr/bin/" "target/release/$pkgname"
+  install -Dm644 "assets/icon.svg" "${pkgdir}/usr/share/icons/hicolor/symbolic/apps/$pkgname.svg"
+  install -Dm644 "packages/arch/$pkgname-desktop.desktop" "${pkgdir}/usr/share/applications/$pkgname.desktop"
+  install -Dm644 "packages/arch/$pkgname-system.json" "${pkgdir}/usr/bin/$pkgname-system.json"
+}
